@@ -1,0 +1,32 @@
+{
+  "repository": "https://github.com/bilalgursen/liquid-glass",
+  "commit": "240f035e2157ef829b8855ea11abe10dda4d57c6",
+  "source_directory": "src/components/liquid-glass",
+  "license": "MIT",
+  "upstream_runtime_versions": {
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "@ui-sdk/core": "0.1.0-beta.13",
+    "@ui-sdk/react": "0.1.0-beta.13"
+  },
+  "blobs": {
+    "glass-accordion.tsx": "48f8bd0133fbfd493f3b0d34010820f924d020e1",
+    "glass-button.tsx": "fbb769ff2b45a0cc9979b184bfcb273ece5b84c6",
+    "glass-action-button.tsx": "198b63fce407bdbfa1abac970a841b2dcf544259",
+    "glass-tabs.tsx": "2f88010013d17f1a6bb7564a7f76401e337555c1",
+    "glass-card.tsx": "bba543f616c83c5b87cd221e4b141b61980e7dd8",
+    "glass-layer.tsx": "874ac66291bdfd0b697d3cd0ccdca4cbed9f3db0",
+    "engine.ts": "e0911f651fce0d6c1c388727db532fb1352c9777",
+    "dom-snapshot.ts": "0e769d3887154aafca42ce53cb108683d1b37915",
+    "glass-sweep.ts": "03be4609c51ca72f85982a4275be45a9eb4ec404",
+    "glass-lens.tsx": "50fc4f631f1fa4571a18734a256a6bde2466e36f",
+    "glass-gather.ts": "7723c112b570cc1b605c1ac25c4d941b2308535e",
+    "glass-wave-model.ts": "0f64b0b7c43f0f401d034d818007cc2004268ccf",
+    "glass-wave-renderer.ts": "e7731e596e6892683eea238bbe95e086d4e465fd"
+  },
+  "local_changes": [
+    "engine.ts uses the portfolio motion preference and caps pixel density on large surfaces.",
+    "glass-layer.tsx and glass-action-button.tsx use the same motion preference for transitions.",
+    "glass-action-button.tsx reserves separate intrinsic label and icon tracks in every state, and exposes the active label to assistive technology."
+  ]
+}
