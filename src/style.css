@@ -151,5 +151,3 @@ html[data-motion=reduced] *,html[data-motion=reduced] *:before,html[data-motion=
 [data-action-control]:is([data-state=pending],[data-state=success])>canvas{filter:brightness(.55)}
 @media(max-width:385px){.navbar{width:calc(100% - 14px);padding-inline:7px;gap:4px}.navbar nav>a:not([data-glass-host]){padding-inline:2px}.navbar nav a[data-glass-host]{padding-inline:6px}}
 @media(max-width:350px){.brand{gap:4px;font-size:.87rem}.brand .prism-mark{width:25px;height:25px}}
-
-.edit-cover{display:grid;align-content:center;width:74%;min-height:82%;padding:6% 9%;background:#f8f7f3;color:#26384f;transform:rotate(-5deg);box-shadow:7px 10px 16px #2b36482b;font:italic clamp(1.2rem,3vw,2.4rem)/1.17 Georgia,serif;letter-spacing:-.05em}.edit-cover s{color:#788393;text-decoration-thickness:2px}.edit-cover strong{font-weight:normal}

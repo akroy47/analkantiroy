@@ -16,7 +16,7 @@ const links = {
 const projects = [
   {id:'calm-home-studio', name:'Calm Home Studio', type:'Digital product', art:'calm-home-mark.webp', alt:'Calm Home Studio brand mark', theme:'sage', action:'View the kit on Gumroad', summary:'A playbook and workbook for running a household.'},
   {id:'night-shift-brain', name:'Night Shift Brain', type:'Animation', art:'night-shift-key-art.webp', alt:'Every Stage of Sleep cover artwork', theme:'night', action:'Explore the animation', summary:'A film excerpt and two Shorts about sleep.'},
-  {id:'resume-writing', name:'The résumé rewrite', type:'Career writing', theme:'slate', action:'See the résumé rewrite', summary:'A before-and-after edit for a retail operations résumé.'},
+  {id:'resume-writing', name:'The résumé rewrite', type:'Career writing', art:'retail-resume-writing-sample.webp', alt:'Regional retail operations résumé sample', theme:'slate', action:'See the résumé rewrite', summary:'A before-and-after edit for a retail operations résumé.'},
   {id:'jaze', name:'Jaze', type:'Motion design', art:'jaze-poster.webp', alt:'Amber Jaze perfume bottle in warm backlight', theme:'amber', action:'View the perfume film', summary:'A 12-second, self-initiated fragrance film.'},
 ];
 export function asset(name) {
@@ -29,6 +29,32 @@ function LensLink({href, children, tone='clear', size='md'}) {
   const outside = href.startsWith('https://');
   return <GlassButton asChild material={tone} size={size} tempo="default" className={tone==='tinted'?'bg-neutral-900 text-white':''}><a href={href} {...(outside ? external : {})}>{children}</a></GlassButton>;
 }
+async function requestDownload(file) {
+  const source = asset(file);
+  const direct = window.location.protocol === 'file:' && !source.startsWith('data:');
+  let blobUrl;
+  if (!direct) {
+    const response = await fetch(source);
+    if (!response.ok) throw new Error('This PDF could not be loaded.');
+    const blob = await response.blob();
+    if ((await blob.slice(0,5).text()) !== '%PDF-') throw new Error('Invalid PDF.');
+    blobUrl = URL.createObjectURL(blob);
+  }
+  const a = document.createElement('a');
+  a.href=blobUrl || source;
+  a.download=file;
+  document.body.append(a);
+  try { a.click(); } finally {
+    a.remove();
+    if(blobUrl) window.setTimeout(()=>URL.revokeObjectURL(blobUrl),60000);
+  }
+}
+function Download({file,children,subject}) {
+  return <div className="download-control">
+    <GlassActionButton material="tinted" className="bg-neutral-900 text-white" size="lg" icon={<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>} pendingLabel={'Preparing '+subject.toLowerCase()} successLabel={subject+' download started'} errorLabel={'Retry '+subject.toLowerCase()+' download'} resetAfter={3800} onAction={()=>requestDownload(file)}>{children}</GlassActionButton>
+    <noscript><a href={asset(file)} download={file}>{children}</a></noscript>
+  </div>;
+}
 function Navigation() {
   return <header className="mast">
     <div className="navbar" data-glass-host="">
@@ -40,7 +66,7 @@ function Navigation() {
 }
 function WorkCard({p}) {
   return <article className={'tile '+p.theme}>
-    <a className="cover" href={routeOf(p)} aria-label={'Explore '+p.name}><>{p.art ? <img src={asset(p.art)} alt={p.alt} loading="lazy"/> : <span className="edit-cover" aria-hidden="true"><s>Handled</s><strong>Investigated.</strong></span>}</></a>
+    <a className="cover" href={routeOf(p)} aria-label={'Explore '+p.name}><img src={asset(p.art)} alt={p.alt} loading="lazy"/></a>
     <GlassCard className="work-caption rounded-[22px]" material="clear" blur={7} tint={0.19}>
       <p className="eyebrow">{p.type}</p><h3><a href={routeOf(p)}>{p.name}</a></h3>
       <p className="work-summary">{p.summary}</p>
@@ -55,7 +81,7 @@ function Home() {
       <p className="lead">I work in customer operations in Kolkata. Outside work, I write résumés, make short films and design tools for everyday life.</p><LensLink href="#work" size="lg">Explore my work</LensLink></div></div>
     </section>
     <section className="wrap section" id="work" aria-labelledby="work-title"><h2 id="work-title">Selected work<span>.</span></h2><div className="gallery">{projects.map(p=><WorkCard key={p.id} p={p}/>)}</div></section>
-    <Experience/>
+    <Experience action={<Download file="ak-roy-career-profile.pdf" subject="Profile">Download career profile</Download>}/>
   </>;
 }
 function FilmAction({player, label}) {
@@ -89,7 +115,7 @@ function Case({p}) {
       {p.id==='calm-home-studio'?<><p>A 90-day system for sharing household tasks, tracking renewals and planning the week together.</p><LensLink href={links.store} tone="tinted" size="lg">View the kit on Gumroad</LensLink></>:
        p.id==='night-shift-brain'?<><p>Animated films about what your brain does after dark, from familiar bedtime sensations to imagined sleep stories.</p><FilmAction player={player} label="Play the opening excerpt"/></>:
        p.id==='jaze'?<><p>A self-initiated fragrance film. Twelve seconds of amber glass, gold light and a close-up built for a vertical screen.</p><FilmAction player={player} label="Play the Jaze film"/></>:
-       <><p>A closer look at the work behind “handled customer complaints.”</p><LensLink href={links.fiverr} tone="tinted" size="lg">Explore my writing on Fiverr</LensLink></>}
+       <><p>A closer look at the work behind “handled customer complaints.”</p><Download file="retail-resume-writing-sample.pdf" subject="Sample">Download writing sample</Download></>}
     </div></header>
     {p.id==='calm-home-studio'?<><figure className="showcase"><img src={asset('calm-home-banner.webp')} alt="The Calm Home Operating System storefront banner"/></figure>
       <div className="case-detail"><h2>Inside the kit<span>.</span></h2><div className="kit-list">{[
@@ -101,7 +127,7 @@ function Case({p}) {
       <div className="case-detail"><div><h2>From the Shorts<span>.</span></h2><p className="copy">An alarm clock and an inconvenient sneeze each became the starting point for a short film.</p><div className="film-links"><a className="under" href={links.channel} {...external}>Visit the YouTube channel</a><a className="under" href={links.reels} {...external}>Watch Facebook Reels</a></div></div><div className="frames">{[['night-shift-snooze-frame.webp','The snooze alarm'],['night-shift-sneeze-frame.webp','The sneeze']].map(([f,t])=><figure key={f}><img src={asset(f)} alt={'Film still from '+t} loading="lazy"/><figcaption>{t}</figcaption></figure>)}</div></div></>:
       p.id==='jaze'?<div className="jaze-study"><figure className="jaze-screen"><video ref={player} tabIndex="0" controls playsInline preload="none" poster={asset('jaze-poster.webp')} aria-label="Jaze perfume concept film"><source src={asset('jaze-film.mp4')} type="video/mp4"/><track default kind="captions" src={asset('jaze-captions.vtt')} srcLang="en" label="English"/></video></figure><div className="jaze-notes"><p className="eyebrow">Independent concept</p><h2>A bottle in close-up<span>.</span></h2><p>The amber bottle fills the vertical frame. Light along the glass brings the JAZE lettering into view before the final title.</p><dl><div><dt>Format</dt><dd>Vertical film · 9∶16</dd></div><div><dt>Running time</dt><dd>12 seconds</dd></div><div><dt>Built with</dt><dd>Remotion</dd></div></dl></div></div>:
       <><div className="rewrite"><div><p className="eyebrow">Before</p><p>Handled customer complaints and delivery issues.</p></div><div><p className="eyebrow">After</p><p>Investigated delivery delays by checking order status and coordinating with dispatch, then updated customers on revised delivery timelines.</p></div></div>
-      <div className="case-detail"><div><h2>Retail operations<span>.</span></h2><p className="copy">This illustrative résumé follows a fictional candidate from store supervision into regional management.</p></div></div></>}
+      <div className="case-detail"><div><h2>Retail operations<span>.</span></h2><p className="copy">This illustrative résumé follows a fictional candidate from store supervision into regional management.</p><a className="under" href={links.fiverr} {...external}>Find me on Fiverr</a></div><figure className="sample"><img src={asset('retail-resume-writing-sample.webp')} alt="Illustrative regional retail operations résumé" loading="lazy"/></figure></div></>}
     <footer className="case-foot"><a href="#work">Back to all projects</a><a href={routeOf(next)}>View {next.name} →</a></footer>
   </article>;
 }
